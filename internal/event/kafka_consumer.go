@@ -6,14 +6,21 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
+type KafkaReader interface {
+	ReadMessage(ctx context.Context) (kafka.Message, error)
+	FetchMessage(ctx context.Context) (kafka.Message, error)
+	CommitMessages(ctx context.Context, messages ...kafka.Message) error
+	Close() error
+}
+
 type KafkaConsumer struct {
-	reader *kafka.Reader
+	reader KafkaReader
 }
 
 func NewKafkaConsumer(brokerAddress, topic, groupID string) *KafkaConsumer {
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers: []string{brokerAddress},
-		Topic: topic,
+		Topic:   topic,
 		GroupID: groupID,
 	})
 
